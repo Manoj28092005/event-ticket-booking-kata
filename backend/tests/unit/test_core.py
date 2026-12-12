@@ -74,6 +74,7 @@ def test_jwt_create_and_decode_roundtrip():
         token=token,
         secret_key="test-secret-key-at-least-32-characters-long",
         algorithms=["HS256"],
+        now=now,
     )
     assert payload["sub"] == "42"
     assert payload["role"] == "admin"
