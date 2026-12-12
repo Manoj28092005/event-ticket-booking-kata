@@ -1,6 +1,7 @@
 """Repository protocols for Dependency Inversion between services and persistence."""
 
 from datetime import datetime
+from decimal import Decimal
 from typing import Any, Protocol
 
 
@@ -75,4 +76,50 @@ class UserRepositoryProtocol(Protocol):
 
     def save(self, user: Any) -> Any:
         """Persist mutations to a user."""
+        ...
+
+
+class EventRepositoryProtocol(Protocol):
+    """Persistence contract for events including row locking for atomic bookings."""
+
+    def get_by_id(self, event_id: int) -> Any | None:
+        """Fetch event by ID."""
+        ...
+
+    def get_by_id_for_update(self, event_id: int) -> Any | None:
+        """Fetch event by ID with row-level lock (SELECT ... FOR UPDATE)."""
+        ...
+
+    def get_by_code(self, event_code: str) -> Any | None:
+        """Fetch event by normalized event_code."""
+        ...
+
+    def create(
+        self,
+        *,
+        event_code: str,
+        title: str,
+        description: str,
+        category: str,
+        venue: str,
+        event_datetime: datetime,
+        ticket_price: Decimal,
+        total_seats: int,
+        seats_available: int,
+        created_by: int,
+        now: datetime,
+    ) -> Any:
+        """Persist a new event."""
+        ...
+
+    def save(self, event: Any) -> Any:
+        """Persist changes to an event."""
+        ...
+
+    def delete(self, event: Any) -> None:
+        """Delete an event."""
+        ...
+
+    def search(self, filters: list[Any]) -> list[Any]:
+        """Return events matching all composed filters."""
         ...
