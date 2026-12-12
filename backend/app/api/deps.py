@@ -108,11 +108,15 @@ def get_event_service(
 def get_booking_service(
     booking_repo: Annotated[BookingRepositoryProtocol, Depends(get_booking_repo)],
     event_repo: Annotated[EventRepositoryProtocol, Depends(get_event_repo)],
+    user_repo: Annotated[UserRepositoryProtocol, Depends(get_user_repo)],
+    email_sender: Annotated[EmailSender, Depends(get_email_sender)],
     clock: Annotated[Clock, Depends(get_clock)],
 ) -> BookingService:
     return BookingService(
         booking_repo=booking_repo,
         event_repo=event_repo,
+        user_repo=user_repo,
+        email_sender=email_sender,
         clock=clock,
     )
 
