@@ -123,3 +123,37 @@ class EventRepositoryProtocol(Protocol):
     def search(self, filters: list[Any]) -> list[Any]:
         """Return events matching all composed filters."""
         ...
+
+
+class BookingRepositoryProtocol(Protocol):
+    """Persistence contract for bookings."""
+
+    def create(
+        self,
+        *,
+        user_id: int,
+        event_id: int,
+        tickets: int,
+        ticket_price_at_booking: Decimal,
+        total_price: Decimal,
+        status: str,
+        booked_at: datetime,
+    ) -> Any:
+        """Persist a new booking."""
+        ...
+
+    def get_by_id(self, booking_id: int) -> Any | None:
+        """Fetch booking by ID."""
+        ...
+
+    def get_by_id_for_update(self, booking_id: int) -> Any | None:
+        """Fetch booking by ID with row-level lock (SELECT ... FOR UPDATE)."""
+        ...
+
+    def list_by_user(self, user_id: int) -> list[Any]:
+        """List all bookings owned by a user."""
+        ...
+
+    def save(self, booking: Any) -> Any:
+        """Persist mutations to a booking."""
+        ...
