@@ -1,0 +1,49 @@
+"""Repository protocols for Dependency Inversion between services and persistence."""
+
+from datetime import datetime
+from typing import Any, Protocol
+
+
+class OtpRecordProtocol(Protocol):
+    """Shape of an OTP token record returned by an OTP repository."""
+
+    id: int
+    user_id: int
+    email: str
+    otp_hash: str
+    purpose: str
+    expires_at: datetime
+    used_at: datetime | None
+    attempts: int
+    max_attempts: int
+    created_at: datetime
+
+
+class OtpRepositoryProtocol(Protocol):
+    """Persistence contract for OTP tokens."""
+
+    def invalidate_active(self, *, email: str, purpose: str, used_at: datetime) -> None:
+        """Mark all unused OTPs for (email, purpose) as invalidated."""
+        ...
+
+    def create(
+        self,
+        *,
+        user_id: int,
+        email: str,
+        otp_hash: str,
+        purpose: str,
+        expires_at: datetime,
+        max_attempts: int,
+        created_at: datetime,
+    ) -> Any:
+        """Persist a new hashed OTP token."""
+        ...
+
+    def get_latest_active(self, *, email: str, purpose: str) -> Any | None:
+        """Return the latest unused OTP token for (email, purpose), if any."""
+        ...
+
+    def save(self, token: Any) -> Any:
+        """Persist mutations to an OTP token (attempts, used_at)."""
+        ...
