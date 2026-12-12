@@ -47,3 +47,32 @@ class OtpRepositoryProtocol(Protocol):
     def save(self, token: Any) -> Any:
         """Persist mutations to an OTP token (attempts, used_at)."""
         ...
+
+
+class UserRepositoryProtocol(Protocol):
+    """Persistence contract for user accounts."""
+
+    def get_by_email(self, email: str) -> Any | None:
+        """Find a user by normalized email."""
+        ...
+
+    def get_by_id(self, user_id: int) -> Any | None:
+        """Find a user by primary key."""
+        ...
+
+    def create(
+        self,
+        *,
+        name: str,
+        email: str,
+        password_hash: str,
+        role: str,
+        is_verified: bool,
+        created_at: datetime,
+    ) -> Any:
+        """Persist a new user."""
+        ...
+
+    def save(self, user: Any) -> Any:
+        """Persist mutations to a user."""
+        ...
