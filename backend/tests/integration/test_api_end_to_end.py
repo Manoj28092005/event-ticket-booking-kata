@@ -238,7 +238,8 @@ def test_events_crud_search_and_bookings_lifecycle(api_ctx):
     assert len(search.json()) == 1
     assert search.json()[0]["event_code"] == "SUNBURN-BLR"
 
-    # Book 3 tickets
+    # Book 3 tickets -> sends booking confirmation email
+    emails_before_book = len(email_sender.sent_messages)
     booking_resp = client.post(
         f"/api/events/{event_id}/book",
         headers=_auth_header(user_token),
@@ -248,6 +249,9 @@ def test_events_crud_search_and_bookings_lifecycle(api_ctx):
     booking = booking_resp.json()
     assert booking["total_price"] == "5997.00"
     assert booking["status"] == "confirmed"
+    assert len(email_sender.sent_messages) == emails_before_book + 1
+    assert email_sender.sent_messages[-1].to_email == "meera@example.com"
+    assert "confirmed" in email_sender.sent_messages[-1].subject.lower()
 
     # Verify seats_available decremented
     ev_after = client.get(f"/api/events/{event_id}").json()
@@ -265,13 +269,17 @@ def test_events_crud_search_and_bookings_lifecycle(api_ctx):
     )
     assert cancel_other.status_code == 403
 
-    # Owner cancels booking -> restores seats
+    # Owner cancels booking -> restores seats & sends cancellation email
+    emails_before_cancel = len(email_sender.sent_messages)
     cancel_own = client.post(
         f"/api/bookings/{booking['id']}/cancel",
         headers=_auth_header(user_token),
     )
     assert cancel_own.status_code == 200
     assert cancel_own.json()["status"] == "cancelled"
+    assert len(email_sender.sent_messages) == emails_before_cancel + 1
+    assert email_sender.sent_messages[-1].to_email == "meera@example.com"
+    assert "cancelled" in email_sender.sent_messages[-1].subject.lower()
 
     ev_restored = client.get(f"/api/events/{event_id}").json()
     assert ev_restored["seats_available"] == 50

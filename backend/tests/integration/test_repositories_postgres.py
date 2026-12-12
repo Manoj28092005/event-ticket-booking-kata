@@ -11,6 +11,7 @@ from sqlalchemy.orm import sessionmaker
 from app.core.clock import FakeClock
 from app.core.config import get_settings
 from app.core.database import Base
+from app.core.email import InMemoryEmailSender
 from app.repositories.booking_repo import SqlAlchemyBookingRepository
 from app.repositories.event_repo import SqlAlchemyEventRepository
 from app.repositories.otp_repo import SqlAlchemyOtpRepository
@@ -154,6 +155,8 @@ def test_concurrent_bookings_never_oversell_seats(pg_engine):
                 booking_service = BookingService(
                     booking_repo=SqlAlchemyBookingRepository(session),
                     event_repo=SqlAlchemyEventRepository(session),
+                    user_repo=SqlAlchemyUserRepository(session),
+                    email_sender=InMemoryEmailSender(),
                     clock=clock,
                 )
                 booking_service.book_event(
