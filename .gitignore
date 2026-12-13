@@ -24,3 +24,8 @@ frontend/.vite/
 Thumbs.db
 .vscode/
 .idea/
+
+# Vercel / Env
+.vercel
+.env*
+!.env.example
